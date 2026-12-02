@@ -272,6 +272,16 @@ References look like `TRX-01M8VY3AFCRGYVV38QBV1W7X5S`. The part after `TRX-` is 
 
 I used raw SQL instead of an ORM because the important parts here are the exact locking and update statements. I wanted them visible and easy to review, not generated.
 
+## Diagrams
+
+UML diagrams are in `docs/diagrams/`. Open them with draw.io (the desktop app or app.diagrams.net).
+
+| File | Shows |
+|---|---|
+| `class-diagram.drawio` | Two pages: the domain model (User, Account, Transaction), and the NestJS classes from controller to database |
+| `usecase-diagram.drawio` | The Customer, the Operator and PostgreSQL as actors, with include and extend relationships |
+| `activity-diagram.drawio` | Sending money across four swimlanes (Customer, Web app, API, Database), including the rollback, replay and retry branches |
+
 ## Frontend
 
 - **Home:** balance, account number (tap to copy), and the last 5 transactions
