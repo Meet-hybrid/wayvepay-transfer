@@ -5,6 +5,7 @@ import { toMajorUnits, toMinorUnits } from '../common/money.js';
 import { DatabaseService } from '../database/database.service.js';
 import { CreateTransferDto } from './dto/create-transfer.dto.js';
 import {
+  AccountRow,
   FailureCode,
   TransactionRow,
   TransferRequest,
@@ -80,15 +81,16 @@ export class TransfersService {
       const transaction = await this.db.transaction(async (client) => {
         // Lock both rows in a fixed order so that opposite transfers between the
         // same two accounts cannot deadlock each other.
-        const [firstId, secondId] = [
+        const locked = new Map<string, AccountRow>();
+        for (const id of [
           request.senderAccountId,
           request.recipientAccountId,
-        ].sort();
-        const first = await this.repository.lockAccount(client, firstId);
-        const second = await this.repository.lockAccount(client, secondId);
-        const sender = first?.id === request.senderAccountId ? first : second;
-        const recipient =
-          first?.id === request.recipientAccountId ? first : second;
+        ].sort()) {
+          const account = await this.repository.lockAccount(client, id);
+          if (account) locked.set(id, account);
+        }
+        const sender = locked.get(request.senderAccountId);
+        const recipient = locked.get(request.recipientAccountId);
 
         if (!sender || !recipient) {
           throw new ApiError(
