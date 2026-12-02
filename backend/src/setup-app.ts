@@ -5,8 +5,7 @@ import { validationPipe } from './common/validation.js';
 export function setupApp(app: INestApplication): void {
   app.useGlobalPipes(validationPipe);
   app.useGlobalFilters(new ApiExceptionFilter());
-  app.enableCors({
-    origin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
-  });
+  const origins = process.env.CORS_ORIGIN ?? 'http://localhost:5173';
+  app.enableCors({ origin: origins.split(',').map((o) => o.trim()) });
   app.enableShutdownHooks();
 }

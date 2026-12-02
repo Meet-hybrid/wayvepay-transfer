@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { randomInt } from 'node:crypto';
 import pg from 'pg';
 
@@ -42,7 +43,7 @@ export async function seed(databaseUrl: string): Promise<void> {
 }
 
 if (import.meta.main) {
-  process.loadEnvFile?.('.env');
+  if (existsSync('.env')) process.loadEnvFile('.env');
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error('DATABASE_URL is not set');
   await seed(url);
