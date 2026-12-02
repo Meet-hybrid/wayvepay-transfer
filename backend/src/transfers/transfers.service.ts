@@ -7,6 +7,7 @@ import { CreateTransferDto } from './dto/create-transfer.dto.js';
 import {
   AccountRow,
   FailureCode,
+  TransactionDetailsRow,
   TransactionRow,
   TransferRequest,
 } from './transfer.types.js';
@@ -141,7 +142,7 @@ export class TransfersService {
     }
   }
 
-  async findByReference(reference: string): Promise<TransactionRow> {
+  async findByReference(reference: string): Promise<TransactionDetailsRow> {
     const transaction = await this.repository.findByReference(reference);
     if (!transaction) {
       throw new ApiError(
@@ -251,7 +252,7 @@ export class TransfersService {
   }
 }
 
-export function toTransferResponse(transaction: TransactionRow) {
+export function toTransferResponse(transaction: TransactionDetailsRow) {
   return {
     reference: transaction.reference,
     senderAccountId: transaction.sender_account_id,
@@ -263,5 +264,13 @@ export function toTransferResponse(transaction: TransactionRow) {
       ? { failureReason: transaction.failure_code }
       : {}),
     createdAt: transaction.created_at.toISOString(),
+    sender: {
+      accountNumber: transaction.sender_account_number,
+      accountName: transaction.sender_name,
+    },
+    recipient: {
+      accountNumber: transaction.recipient_account_number,
+      accountName: transaction.recipient_name,
+    },
   };
 }

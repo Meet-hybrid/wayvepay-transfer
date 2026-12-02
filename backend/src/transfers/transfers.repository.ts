@@ -5,6 +5,7 @@ import { DatabaseService } from '../database/database.service.js';
 import {
   AccountRow,
   NewTransaction,
+  TransactionDetailsRow,
   TransactionRow,
 } from './transfer.types.js';
 
@@ -91,9 +92,18 @@ export class TransfersRepository {
 
   async findByReference(
     reference: string,
-  ): Promise<TransactionRow | undefined> {
-    const rows = await this.db.query<TransactionRow>(
-      `SELECT ${TRANSACTION_COLUMNS} FROM transactions WHERE reference = $1`,
+  ): Promise<TransactionDetailsRow | undefined> {
+    const rows = await this.db.query<TransactionDetailsRow>(
+      `SELECT t.id, t.reference, t.sender_account_id, t.recipient_account_id, t.amount, t.currency,
+              t.status, t.failure_code, t.idempotency_key, t.request_fingerprint, t.created_at,
+              s.account_number AS sender_account_number, su.name AS sender_name,
+              r.account_number AS recipient_account_number, ru.name AS recipient_name
+       FROM transactions t
+       JOIN accounts s ON s.id = t.sender_account_id
+       JOIN users su ON su.id = s.user_id
+       JOIN accounts r ON r.id = t.recipient_account_id
+       JOIN users ru ON ru.id = r.user_id
+       WHERE t.reference = $1`,
       [reference],
     );
     return rows[0];

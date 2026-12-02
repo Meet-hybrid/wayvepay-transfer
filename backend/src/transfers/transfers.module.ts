@@ -6,6 +6,5 @@ import { TransfersService } from './transfers.service.js';
 @Module({
   controllers: [TransfersController],
   providers: [TransfersService, TransfersRepository],
-  exports: [TransfersRepository],
 })
 export class TransfersModule {}

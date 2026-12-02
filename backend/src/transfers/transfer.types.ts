@@ -22,6 +22,13 @@ export interface TransactionRow {
   created_at: Date;
 }
 
+export interface TransactionDetailsRow extends TransactionRow {
+  sender_account_number: string;
+  sender_name: string;
+  recipient_account_number: string;
+  recipient_name: string;
+}
+
 export interface TransferRequest {
   senderAccountId: string;
   recipientAccountId: string;
